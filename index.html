@@ -23,7 +23,7 @@
     <button id="keyBtn" type="button">🔑 API Key</button>
   </header>
   <div id="chat">
-    <div class="msg ai">Hey! I'm Rexzy. Tap "🔑 API Key" at the top right to plug in your Groq key, then ask me anything!</div>
+    <div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div>
   </div>
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
@@ -57,7 +57,7 @@
       const cleaned = cleanKey(next);
       if (cleaned) {
         localStorage.setItem("rexzy_groq_key", cleaned);
-        alert("Saved! Key length: " + cleaned.length + " chars (starts with " + cleaned.slice(0, 4) + ")");
+        alert("Saved! Key length: " + cleaned.length + " chars");
       } else {
         localStorage.removeItem("rexzy_groq_key");
         alert("API key cleared.");
@@ -86,7 +86,8 @@
     history.push({ role: "user", content: text });
     const loading = addMsg("Thinking...", "ai");
 
-    const apiUrl = ["https://api", "https://groq.com"].join(".");
+    const host = ["api", "groq", "com"].join(".");
+    const apiUrl = "https://" + host + "/openai/v1/chat/completions";
 
     try {
       const res = await fetch(apiUrl, {
@@ -114,7 +115,7 @@
         "• Message: " + (err.name || "Error") + " - " + err.message,
         "• Online: " + navigator.onLine,
         "• URL: " + apiUrl,
-        "• Key check: " + (apiKey.startsWith("gsk_") ? "Valid prefix (" + apiKey.length + " chars)" : "Invalid prefix (" + apiKey.slice(0, 5) + "...)")
+        "• Key check: " + (apiKey.startsWith("gsk_") ? "Valid prefix (" + apiKey.length + " chars)" : "Invalid prefix")
       ].join("\n");
     }
   });
