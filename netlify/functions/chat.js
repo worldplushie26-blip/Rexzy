@@ -4,7 +4,11 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { messages } = JSON.parse(event.body);
+    if (!process.env.GROQ_API_KEY) {
+      return { statusCode: 500, body: JSON.stringify({ error: "GROQ_API_KEY is missing in Netlify!" }) };
+    }
+
+    const { messages } = JSON.parse(event.body || "{}");
 
     const res = await fetch("https://groq.com", {
       method: "POST",
@@ -18,7 +22,17 @@ exports.handler = async (event) => {
       })
     });
 
-    const data = await res.json();
+    const rawText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({ error: `Groq returned status ${res.status}: ${rawText.slice(0, 100)}` })
+      };
+    }
+
     if (!res.ok) {
       return {
         statusCode: 500,
