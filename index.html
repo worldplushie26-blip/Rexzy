@@ -34,14 +34,14 @@
   </div>
   <div class="ver-bar">
     <span>Rexzy Engine</span>
-    <span id="verLabel">upd 5</span>
+    <span id="verLabel">upd 6</span>
   </div>
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
     <button type="submit">Send</button>
   </form>
 <script>
-  const VERSION = "upd 5";
+  const VERSION = "upd 6";
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const input = document.getElementById("input");
@@ -50,7 +50,7 @@
   const logBtn = document.getElementById("logBtn");
   document.getElementById("verLabel").textContent = VERSION;
 
-  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
+  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Alibaba, Qwen, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
   let history = [systemPrompt];
   let errorLogs = [];
 
@@ -131,7 +131,7 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + apiKey
         },
-        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: history })
+        body: JSON.stringify({ model: "qwen/qwen3.8-27b", max_tokens: 800, messages: history })
       });
       const raw = await res.text();
       let data = null;
