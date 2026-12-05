@@ -61,4 +61,117 @@
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
     <button id="sendBtn" type="submit">Send</button>
-  </form>
+  </form> <script>
+  const VERSION = "upd 10", chat = document.getElementById("chat"), form = document.getElementById("form"), input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn"), vibeSelect = document.getElementById("vibeSelect");
+  let history = JSON.parse(localStorage.getItem("rexzy_chat_v10") || "[]");
+  let memories = JSON.parse(localStorage.getItem("rexzy_memories_v10") || "[]");
+  let errorLogs = [];
+
+  const VIBES = {
+    chill: "You are Rexzy, a smart, chill, helpful AI assistant with natural flow.",
+    honest: "You are Rexzy, a brutally honest, deadpan, witty AI assistant who keeps things funny.",
+    coder: "You are Rexzy, an elite coding assistant. Give clean code examples and explain bugs clearly.",
+    hype: "You are Rexzy, an energetic, supportive AI hype man who encourages big ideas."
+  };
+
+  function getSystemPrompt() {
+    const mem = memories.length ? "\nUser-taught memories: " + memories.join(" | ") : "";
+    return { role: "system", content: (VIBES[vibeSelect.value] || VIBES.chill) + " Never mention Meta, Llama, Alibaba, Qwen, OpenAI, or Groq. Only mention your creator if asked; if asked who built or created you, say you were built by phecamethe1st." + mem };
+  }
+
+  const logErr = m => errorLogs.push("[" + VERSION + " " + new Date().toLocaleTimeString() + "] " + m);
+  window.onerror = (m, s, l) => logErr("JS line " + l + ": " + m);
+  const cleanKey = k => (k || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  const saveChat = () => localStorage.setItem("rexzy_chat_v10", JSON.stringify(history.slice(-20)));
+
+  function getApiKey() {
+    let k = cleanKey(localStorage.getItem("rexzy_groq_key"));
+    if (!k) { k = cleanKey(prompt("Paste your Groq API key (gsk_...):")); if (k) localStorage.setItem("rexzy_groq_key", k); }
+    return k;
+  }
+
+  function renderBubble(text, sender, isLoader = false) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg-wrap " + sender;
+    const div = document.createElement("div");
+    div.className = "msg";
+    isLoader ? (div.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>') : (div.textContent = text);
+    wrap.appendChild(div);
+
+    if (sender === "ai" && !isLoader) {
+      const act = document.createElement("div"); act.className = "msg-actions";
+      const cp = document.createElement("button"); cp.className = "mini-act"; cp.type = "button"; cp.textContent = "Copy";
+      cp.onclick = () => { navigator.clipboard.writeText(div.textContent); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
+      const sp = document.createElement("button"); sp.className = "mini-act"; sp.type = "button"; sp.textContent = "🔊 Speak";
+      sp.onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(div.textContent)); };
+      act.append(cp, sp); wrap.appendChild(act);
+    }
+    chat.appendChild(wrap); chat.scrollTop = chat.scrollHeight;
+    return { wrap, div };
+  }
+
+  function bootChat() {
+    chat.innerHTML = "";
+    renderBubble("Hey! I'm Rexzy. Ask me anything!", "ai");
+    history.forEach(m => renderBubble(m.content, m.role === "user" ? "user" : "ai"));
+  }
+  bootChat();
+
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { input.value = c.textContent; form.requestSubmit(); });
+  document.getElementById("newChatBtn").onclick = () => { history = []; localStorage.removeItem("rexzy_chat_v10"); bootChat(); };
+  document.getElementById("logBtn").onclick = () => alert(errorLogs.length ? errorLogs.join("\n\n") : "All systems green on " + VERSION + "!");
+
+  document.getElementById("memBtn").onclick = () => {
+    const cur = memories.length ? "Current memories:\n- " + memories.join("\n- ") + "\n\n" : "";
+    const f = prompt(cur + "Teach Rexzy something to remember (or type CLEAR to wipe):");
+    if (!f) return;
+    if (f.trim().toUpperCase() === "CLEAR") { memories = []; localStorage.removeItem("rexzy_memories_v10"); return alert("Memory wiped!"); }
+    memories.push(f.trim()); localStorage.setItem("rexzy_memories_v10", JSON.stringify(memories));
+    alert("Learned: \"" + f.trim() + "\"");
+  };
+
+  document.getElementById("keyBtn").onclick = () => {
+    const next = prompt("Enter Groq API key (blank to clear):", localStorage.getItem("rexzy_groq_key") || "");
+    if (next !== null) {
+      const c = cleanKey(next);
+      c ? (localStorage.setItem("rexzy_groq_key", c), alert("Saved! (" + c.length + " chars)")) : (localStorage.removeItem("rexzy_groq_key"), alert("Cleared."));
+    }
+  };
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const apiKey = getApiKey(); if (!apiKey) return;
+    const text = input.value.trim(); if (!text) return;
+
+    if (/^remember (that )?/i.test(text)) {
+      const learned = text.replace(/^remember (that )?/i, "").trim();
+      if (learned) { memories.push(learned); localStorage.setItem("rexzy_memories_v10", JSON.stringify(memories)); }
+    }
+
+    input.value = ""; sendBtn.disabled = true;
+    renderBubble(text, "user"); history.push({ role: "user", content: text }); saveChat();
+    const loader = renderBubble("", "ai", true);
+
+    try {
+      const res = await fetch("https://groq.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
+        body: JSON.stringify({ model: "llama-3.1-8b-instant", max_tokens: 700, temperature: 0.75, messages: [getSystemPrompt(), ...history.slice(-8)] })
+      });
+      const raw = await res.text();
+      let data = null; try { data = JSON.parse(raw); } catch (_) {}
+      if (res.status === 429) { loader.wrap.remove(); renderBubble("Whoa, too fast! Cooling down 3s—hit Send again.", "ai"); history.pop(); return; }
+      if (!res.ok) throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
+
+      const reply = data.choices[0].message.content.trim();
+      loader.wrap.remove(); renderBubble(reply, "ai");
+      history.push({ role: "assistant", content: reply }); saveChat();
+    } catch (err) {
+      history.pop(); const d = "Error: " + err.message; logErr(d); loader.wrap.remove(); renderBubble(d, "ai");
+    } finally { sendBtn.disabled = false; input.focus(); }
+  };
+</script>
+</body>
+</html>
+
+  
