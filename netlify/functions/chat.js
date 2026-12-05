@@ -10,9 +10,7 @@ exports.handler = async (event) => {
 
     const { messages } = JSON.parse(event.body || "{}");
 
-"https://api.groq.com/openai/v1/chat/completions"
-
-
+    const res = await fetch("https://groq.com", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
