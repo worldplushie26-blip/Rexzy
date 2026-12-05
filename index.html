@@ -18,6 +18,7 @@
   form{display:flex;padding:8px 12px 12px;background:#1e293b;gap:8px}
   input{flex:1;padding:12px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
   button[type="submit"]{padding:0 20px;border-radius:99px;border:none;background:#0d9488;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  button[type="submit"]:disabled{opacity:0.5;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -34,24 +35,29 @@
   </div>
   <div class="ver-bar">
     <span>Rexzy Engine</span>
-    <span id="verLabel">upd 6</span>
+    <span id="verLabel">upd 7</span>
   </div>
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
-    <button type="submit">Send</button>
+    <button id="sendBtn" type="submit">Send</button>
   </form>
 <script>
-  const VERSION = "upd 6";
+  const VERSION = "upd 7";
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const input = document.getElementById("input");
+  const sendBtn = document.getElementById("sendBtn");
   const keyBtn = document.getElementById("keyBtn");
   const newChatBtn = document.getElementById("newChatBtn");
   const logBtn = document.getElementById("logBtn");
   document.getElementById("verLabel").textContent = VERSION;
 
-  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Alibaba, Qwen, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
-  let history = [systemPrompt];
+  const systemPrompt = {
+    role: "system",
+    content: "You are Rexzy, a friendly, sharp, and natural-sounding AI assistant. Give clear, helpful answers with good flow instead of stiff one-word replies. Never mention Meta, Llama, Alibaba, Qwen, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st."
+  };
+
+  let history = [];
   let errorLogs = [];
 
   function logErr(msg) {
@@ -76,7 +82,7 @@
   }
 
   newChatBtn.addEventListener("click", function() {
-    history = [systemPrompt];
+    history = [];
     chat.innerHTML = "<div class=\"msg ai\">Hey! I'm Rexzy. Ask me anything!</div>";
   });
 
@@ -115,13 +121,18 @@
 
     const text = input.value.trim();
     if (!text) return;
+
     input.value = "";
+    sendBtn.disabled = true;
     addMsg(text, "user");
     history.push({ role: "user", content: text });
     const loading = addMsg("Thinking...", "ai");
 
     const host = ["api", "groq", "com"].join(".");
     const apiUrl = "https://" + host + "/openai/v1/chat/completions";
+
+    // Only send systemPrompt + last 6 messages to stay way under Groq's TPM limit
+    const recentMessages = [systemPrompt, ...history.slice(-6)];
 
     try {
       const res = await fetch(apiUrl, {
@@ -131,19 +142,33 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + apiKey
         },
-        body: JSON.stringify({ model: "qwen/qwen3.8-27b", max_tokens: 800, messages: history })
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          max_tokens: 600,
+          temperature: 0.7,
+          messages: recentMessages
+        })
       });
+
       const raw = await res.text();
       let data = null;
       try { data = JSON.parse(raw); } catch (err) {}
 
+      if (res.status === 429) {
+        loading.textContent = "Whoa, too fast! Wait 3 seconds and hit Send again.";
+        history.pop();
+        return;
+      }
+
       if (!res.ok) {
         throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
       }
-      const reply = data.choices[0].message.content;
+
+      const reply = data.choices[0].message.content.trim();
       loading.textContent = reply;
       history.push({ role: "assistant", content: reply });
     } catch (err) {
+      history.pop();
       const details = [
         "Error: " + (err.name || "Error") + " - " + err.message,
         "Online: " + navigator.onLine,
@@ -151,6 +176,9 @@
       ].join("\n");
       logErr(details);
       loading.textContent = details;
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
     }
   });
 </script>
