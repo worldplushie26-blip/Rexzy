@@ -5,95 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rexzy AI</title>
 <style>
-  *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100vh}
-  header{padding:12px 16px;background:#1e293b;font-weight:700;font-size:18px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .brand{display:flex;align-items:center;gap:8px}
-  .badge{font-size:11px;background:rgba(13,148,136,.2);color:#2dd4bf;border:1px solid #0d9488;padding:2px 8px;border-radius:99px}
-  .btns{display:flex;gap:6px}
-  .btn{padding:6px 11px;font-size:12px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;cursor:pointer;font-weight:600}
+  header{padding:14px 16px;background:#1e293b;font-weight:700;font-size:18px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+  .header-btns{display:flex;gap:8px}
+  .header-btn{padding:6px 12px;font-size:13px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#94a3b8;cursor:pointer;font-weight:600}
+  .header-btn:active{background:#1e293b;color:#f8fafc}
   #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .msg{max-width:82%;padding:12px 16px;border-radius:16px;line-height:1.5;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .msg{max-width:80%;padding:12px 16px;border-radius:16px;line-height:1.4;font-size:15px;white-space:pre-wrap;word-break:break-word}
   .user{align-self:flex-end;background:#0d9488;color:#fff;border-bottom-right-radius:4px}
-  .ai{align-self:flex-start;background:#1e293b;color:#e2e8f0;border-bottom-left-radius:4px;border:1px solid #334155}
-  form{display:flex;padding:12px;background:#1e293b;gap:8px;border-top:1px solid #334155}
-  input{flex:1;padding:12px 16px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
+  .ai{align-self:flex-start;background:#1e293b;color:#e2e8f0;border-bottom-left-radius:4px}
+  form{display:flex;padding:12px;background:#1e293b;gap:8px}
+  input{flex:1;padding:12px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
   button[type="submit"]{padding:0 20px;border-radius:99px;border:none;background:#0d9488;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-  .modal-bg.open{display:flex}
-  .modal{background:#1e293b;border:1px solid #334155;border-radius:16px;width:100%;max-width:460px;padding:20px;display:flex;flex-direction:column;gap:10px}
-  .modal textarea,.modal select{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px;font-family:inherit;font-size:14px}
-  .modal textarea{min-height:110px;resize:vertical}
-  .m-btns{display:flex;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
   <header>
-    <div class="brand"><span>Rexzy AI</span><span class="badge" id="badge">Llama 3.3</span></div>
-    <div class="btns">
-      <button id="newBtn" class="btn" type="button">+ New</button>
-      <button id="brainBtn" class="btn" type="button">Brain</button>
-      <button id="keyBtn" class="btn" type="button">Key</button>
+    <span>Rexzy AI</span>
+    <div class="header-btns">
+      <button id="newChatBtn" class="header-btn" type="button">+ New</button>
+      <button id="logBtn" class="header-btn" type="button">Logs</button>
+      <button id="keyBtn" class="header-btn" type="button">Key</button>
     </div>
   </header>
-  <div id="chat"><div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div></div>
+  <div id="chat">
+    <div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div>
+  </div>
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
-    <button id="sendBtn" type="submit">Send</button>
+    <button type="submit">Send</button>
   </form>
-  <div id="modal" class="modal-bg">
-    <div class="modal">
-      <h3 style="margin:0">Rexzy's Brain</h3>
-      <select id="modelSel">
-        <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Smartest)</option>
-        <option value="llama-3.1-8b-instant">Llama 3.1 8B (Fastest)</option>
-        <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
-      </select>
-      <textarea id="promptBox"></textarea>
-      <div class="m-btns">
-        <button type="button" id="rstBtn" class="btn" style="margin-right:auto">Reset</button>
-        <button type="button" id="clsBtn" class="btn">Cancel</button>
-        <button type="button" id="savBtn" class="btn" style="background:#0d9488;color:#fff;border:none">Save</button>
-      </div>
-    </div>
-  </div>
 <script>
-  const chat=document.getElementById("chat"),form=document.getElementById("form"),input=document.getElementById("input"),sendBtn=document.getElementById("sendBtn"),modal=document.getElementById("modal"),promptBox=document.getElementById("promptBox"),modelSel=document.getElementById("modelSel"),badge=document.getElementById("badge");
-  const DEF="You are Rexzy, a smart, friendly AI assistant. Never mention Meta, OpenAI, Groq, or any research team. Do not bring up who built or created you on your own—only if the user specifically asks who built, trained, or created you, say you were built from the ground up by phecamethe1st.";
-  const NAMES={"llama-3.3-70b-versatile":"Llama 3.3","llama-3.1-8b-instant":"Llama 3.1","openai/gpt-oss-120b":"GPT-OSS"};
-  const getP=()=>localStorage.getItem("rexzy_p3")||DEF;
-  const getM=()=>localStorage.getItem("rexzy_m")||"llama-3.3-70b-versatile";
-  const clean=k=>(k||"").replace(/[^a-zA-Z0-9_-]/g,"");
-  let hist=[{role:"system",content:getP()}];
-  badge.textContent=NAMES[getM()]||getM();
+  const chat = document.getElementById("chat");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const keyBtn = document.getElementById("keyBtn");
+  const newChatBtn = document.getElementById("newChatBtn");
+  const logBtn = document.getElementById("logBtn");
+  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Meta, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
+  let history = [systemPrompt];
+  let errorLogs = [];
 
-  function reset(){hist=[{role:"system",content:getP()}];chat.innerHTML='<div class="msg ai">Hey! I\'m Rexzy. Ask me anything!</div>';}
-  function getKey(){let k=clean(localStorage.getItem("rexzy_groq_key"));if(!k){k=clean(prompt("Paste Groq API key (gsk_...):"));if(k)localStorage.setItem("rexzy_groq_key",k);}return k;}
-  function addMsg(t,s){const d=document.createElement("div");d.className="msg "+s;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+  function logErr(msg) {
+    errorLogs.push("[" + new Date().toLocaleTimeString() + "] " + msg);
+  }
 
-  document.getElementById("newBtn").onclick=reset;
-  document.getElementById("brainBtn").onclick=()=>{promptBox.value=getP();modelSel.value=getM();modal.classList.add("open");};
-  document.getElementById("clsBtn").onclick=()=>modal.classList.remove("open");
-  document.getElementById("rstBtn").onclick=()=>{promptBox.value=DEF;modelSel.value="llama-3.3-70b-versatile";};
-  document.getElementById("savBtn").onclick=()=>{localStorage.setItem("rexzy_p3",promptBox.value.trim()||DEF);localStorage.setItem("rexzy_m",modelSel.value);badge.textContent=NAMES[getM()]||getM();modal.classList.remove("open");reset();};
-  document.getElementById("keyBtn").onclick=()=>{const n=prompt("Groq API key (blank to clear):",localStorage.getItem("rexzy_groq_key")||"");if(n!==null){const c=clean(n);c?localStorage.setItem("rexzy_groq_key",c):localStorage.removeItem("rexzy_groq_key");alert(c?"Saved! ("+c.length+" chars)":"Key cleared.");}};
-
-  form.onsubmit=async e=>{
-    e.preventDefault();const key=getKey(),txt=input.value.trim();if(!key||!txt)return;
-    input.value="";sendBtn.disabled=true;addMsg(txt,"user");hist.push({role:"user",content:txt});
-    const ai=addMsg("...","ai");
-    try{
-      const res=await fetch("https://groq.com",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:getM(),temperature:0.6,stream:true,messages:hist})});
-      if(!res.ok)throw new Error("HTTP "+res.status+": "+(await res.text()).slice(0,120));
-      const r=res.body.getReader(),dec=new TextDecoder();let full="",buf="";
-      while(true){
-        const{done,value}=await r.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
-        for(const l of lines){const t=l.trim();if(!t.startsWith("data: ")||t==="data: [DONE]")continue;try{const tok=JSON.parse(t.slice(6)).choices?.[0]?.delta?.content||"";if(tok){full+=tok;ai.textContent=full+"|";chat.scrollTop=chat.scrollHeight;}}catch{}}
-      }
-      ai.textContent=full||"(No response)";hist.push({role:"assistant",content:full});
-    }catch(err){ai.textContent="Error: "+err.message;}finally{sendBtn.disabled=false;input.focus();}
+  window.onerror = function(msg, src, line) {
+    logErr("JS Error (line " + line + "): " + msg);
   };
+
+  function cleanKey(k) {
+    return (k || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  }
+
+  function getApiKey() {
+    let key = cleanKey(localStorage.getItem("rexzy_groq_key"));
+    if (!key) {
+      key = cleanKey(prompt("Paste your Groq API key (gsk_...):"));
+      if (key) localStorage.setItem("rexzy_groq_key", key);
+    }
+    return key;
+  }
+
+  newChatBtn.addEventListener("click", function() {
+    history = [systemPrompt];
+    chat.innerHTML = "<div class=\"msg ai\">Hey! I'm Rexzy. Ask me anything!</div>";
+  });
+
+  logBtn.addEventListener("click", function() {
+    alert(errorLogs.length ? errorLogs.join("\n\n") : "No errors logged yet!");
+  });
+
+  keyBtn.addEventListener("click", function() {
+    const current = localStorage.getItem("rexzy_groq_key") || "";
+    const next = prompt("Enter your Groq API key (leave blank to clear):", current);
+    if (next !== null) {
+      const cleaned = cleanKey(next);
+      if (cleaned) {
+        localStorage.setItem("rexzy_groq_key", cleaned);
+        alert("Saved! Key length: " + cleaned.length + " chars");
+      } else {
+        localStorage.removeItem("rexzy_groq_key");
+        alert("API key cleared.");
+      }
+    }
+  });
+
+  function addMsg(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const apiKey = getApiKey();
+    if (!apiKey) return;
+
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    addMsg(text, "user");
+    history.push({ role: "user", content: text });
+    const loading = addMsg("Thinking...", "ai");
+
+    const host = ["api", "groq", "com"].join(".");
+    const apiUrl = "https://" + host + "/openai/v1/chat/completions";
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: history })
+      });
+      const raw = await res.text();
+      let data = null;
+      try { data = JSON.parse(raw); } catch (err) {}
+
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
+      }
+      const reply = data.choices[0].message.content;
+      loading.textContent = reply;
+      history.push({ role: "assistant", content: reply });
+    } catch (err) {
+      const details = [
+        "Error: " + (err.name || "Error") + " - " + err.message,
+        "Online: " + navigator.onLine,
+        "Key: " + (apiKey.startsWith("gsk_") ? "Valid (" + apiKey.length + " chars)" : "Invalid prefix")
+      ].join("\n");
+      logErr(details);
+      loading.textContent = details;
+    }
+  });
 </script>
 </body>
 </html>
