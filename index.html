@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rexzy AI</title>
+<script src="https://puter.com"></script>
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
   header { padding: 16px; background: #1e293b; font-weight: 700; font-size: 18px; border-bottom: 1px solid #334155; text-align: center; }
@@ -51,17 +52,12 @@
     const loading = addMsg("Thinking...", "ai");
 
     try {
-      const res = await fetch("/.netlify/functions/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history })
-      });
-      const data = await res.json();
-      const reply = data.reply || ("Error: " + (data.error || "Something went wrong"));
+      const response = await puter.ai.chat(history);
+      const reply = response?.message?.content || String(response);
       loading.textContent = reply;
       history.push({ role: "assistant", content: reply });
     } catch (err) {
-      loading.textContent = "Network error: " + err.message;
+      loading.textContent = "Error: " + (err.message || err);
     }
   });
 </script>
