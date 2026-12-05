@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rexzy AI">
-<title>Rexzy AI — upd 10.1</title>
+<title>Rexzy AI — upd:10.5</title>
 <style>
   :root { --bg:#070b14; --panel:rgba(15,23,42,.88); --card:#111827; --border:rgba(56,189,248,.2); --accent:#14b8a6; --accent2:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; }
   * { box-sizing:border-box; }
@@ -52,7 +52,7 @@
   </header>
   <div class="sub-bar">
     <div>Vibe: <select id="vibeSelect"><option value="chill">Smart & Chill</option><option value="honest">Brutally Honest</option><option value="coder">Coder Mode</option><option value="hype">Hype Man</option></select></div>
-    <span id="verLabel">upd 10.1</span>
+    <span id="verLabel">upd:10.5</span>
   </div>
   <div id="chat"></div>
   <div class="chips" id="chips">
@@ -65,8 +65,8 @@
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
     <button id="sendBtn" type="submit">Send</button>
   </form>
-  <script>
-  const VERSION = "upd 10.1", chat = document.getElementById("chat"), form = document.getElementById("form"), input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn"), vibeSelect = document.getElementById("vibeSelect");
+<script>
+  const VERSION = "upd:10.5", chat = document.getElementById("chat"), form = document.getElementById("form"), input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn"), vibeSelect = document.getElementById("vibeSelect");
   let history = JSON.parse(localStorage.getItem("rexzy_chat_v10") || "[]");
   let memories = JSON.parse(localStorage.getItem("rexzy_memories_v10") || "[]");
   let errorLogs = [];
@@ -107,7 +107,7 @@
       const cp = document.createElement("button"); cp.className = "mini-act"; cp.type = "button"; cp.textContent = "Copy";
       cp.onclick = () => { navigator.clipboard.writeText(div.textContent); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
       const sp = document.createElement("button"); sp.className = "mini-act"; sp.type = "button"; sp.textContent = "🔊 Speak";
-      sp.onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(div.textContent)); };
+      sp.onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(div.textContent.replace(/rexzy/gi, "Rex zee"))); };
       act.append(cp, sp); wrap.appendChild(act);
     }
     chat.appendChild(wrap); chat.scrollTop = chat.scrollHeight;
@@ -164,7 +164,7 @@
         method: "POST",
         mode: "cors",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
-        body: JSON.stringify({ model: "llama-3.1-8b-instant", max_tokens: 700, temperature: 0.75, messages: [getSystemPrompt(), ...history.slice(-8)] })
+        body: JSON.stringify({ model: "openai/gpt-oss-20b", max_tokens: 700, temperature: 0.75, messages: [getSystemPrompt(), ...history.slice(-8)] })
       });
       const raw = await res.text();
       let data = null; try { data = JSON.parse(raw); } catch (_) {}
@@ -181,4 +181,3 @@
 </script>
 </body>
 </html>
-
