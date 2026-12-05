@@ -42,7 +42,7 @@
   const keyBtn = document.getElementById("keyBtn");
   const newChatBtn = document.getElementById("newChatBtn");
   const logBtn = document.getElementById("logBtn");
-  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Meta, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
+  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Alibaba, Qwen, Meta, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
   let history = [systemPrompt];
   let errorLogs = [];
 
@@ -123,7 +123,7 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + apiKey
         },
-        body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: history })
+        body: JSON.stringify({ model: "qwen/qwen3.8-27b", messages: history })
       });
       const raw = await res.text();
       let data = null;
