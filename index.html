@@ -1,3 +1,5 @@
+Here is the complete, copy-ready code with phecamethe1st built right in—just tap the Copy button at the top right of the code box below:
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,7 +49,7 @@
   </header>
 
   <div id="chat">
-    <div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div>
+    <div class="msg ai">Hey! I'm Rexzy, built by phecamethe1st. Ask me anything!</div>
   </div>
 
   <form id="form">
@@ -88,7 +90,7 @@
   const modelSelect = document.getElementById("modelSelect");
   const modelBadge = document.getElementById("modelBadge");
 
-  const DEFAULT_PROMPT = "You are Rexzy, a smart, friendly, and helpful AI assistant built independently by a solo developer. Never mention Meta, OpenAI, Groq, or any large team of researchers. If anyone asks who built, trained, or created you, proudly say you were built from the ground up by a solo creator!";
+  const DEFAULT_PROMPT = "You are Rexzy, a smart, friendly, and helpful AI assistant built independently by phecamethe1st. Never mention Meta, OpenAI, Groq, or any large team of researchers. If anyone asks who built, trained, or created you, proudly say you were built from the ground up by phecamethe1st!";
 
   const MODEL_NAMES = {
     "llama-3.3-70b-versatile": "Llama 3.3 70B",
@@ -97,7 +99,7 @@
   };
 
   function getSystemPrompt() {
-    return localStorage.getItem("rexzy_system_prompt") || DEFAULT_PROMPT;
+    return localStorage.getItem("rexzy_system_prompt_v2") || DEFAULT_PROMPT;
   }
 
   function getModel() {
@@ -114,7 +116,7 @@
 
   function resetChat() {
     history = [{ role: "system", content: getSystemPrompt() }];
-    chat.innerHTML = "<div class=\"msg ai\">Hey! I'm Rexzy. Ask me anything!</div>";
+    chat.innerHTML = "<div class=\"msg ai\">Hey! I'm Rexzy, built by phecamethe1st. Ask me anything!</div>";
   }
 
   function cleanKey(k) {
@@ -150,7 +152,7 @@
   document.getElementById("saveBrainBtn").addEventListener("click", function() {
     const newPrompt = promptInput.value.trim() || DEFAULT_PROMPT;
     const newModel = modelSelect.value;
-    localStorage.setItem("rexzy_system_prompt", newPrompt);
+    localStorage.setItem("rexzy_system_prompt_v2", newPrompt);
     localStorage.setItem("rexzy_model", newModel);
     updateBadge();
     brainModal.classList.remove("open");
@@ -221,48 +223,40 @@
         throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder("utf-8");
-      let fullReply = "";
-      let buffer = "";
-
-      while (true) {
-        const result = await reader.read();
-        if (result.done) break;
-
-        buffer += decoder.decode(result.value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop();
-
-        for (let i = 0; i < lines.length; i++) {
-          const trimmed = lines[i].trim();
-          if (trimmed.indexOf("data: ") !== 0) continue;
-          const payload = trimmed.slice(6);
-          if (payload === "[DONE]") break;
-
-          try {
-            const json = JSON.parse(payload);
-            const delta = json.choices && json.choices[0] && json.choices[0].delta;
-            const token = (delta && delta.content) || "";
-            if (token) {
-              fullReply += token;
-              aiBubble.textContent = fullReply + "|";
-              chat.scrollTop = chat.scrollHeight;
-            }
-          } catch (err) {}
-        }
-      }
-
-      aiBubble.textContent = fullReply || "(No response)";
-      history.push({ role: "assistant", content: fullReply });
-
-    } catch (err) {
-      aiBubble.textContent = "Error: " + err.message;
-    } finally {
-      sendBtn.disabled = false;
-      input.focus();
-    }
-  });
-</script>
-</body>
-</html>
+Use code with caution.
+const reader = res.body.getReader();
+const decoder = new TextDecoder("utf-8");
+let fullReply = "";
+let buffer = "";
+while (true) {
+const result = await reader.read();
+if (result.done) break;
+buffer += decoder.decode(result.value, { stream: true });
+const lines = buffer.split("\n");
+buffer = lines.pop();
+for (let i = 0; i < lines.length; i++) {
+const trimmed = lines[i].trim();
+if (trimmed.indexOf("data: ") !== 0) continue;
+const payload = trimmed.slice(6);
+if (payload === "[DONE]") break;
+try {
+const json = JSON.parse(payload);
+const delta = json.choices && json.choices[0] && json.choices[0].delta;
+const token = (delta && delta.content) || "";
+if (token) {
+fullReply += token;
+aiBubble.textContent = fullReply + "|";
+chat.scrollTop = chat.scrollHeight;
+}
+} catch (err) {}
+}
+}
+aiBubble.textContent = fullReply || "(No response)";
+history.push({ role: "assistant", content: fullReply });
+} catch (err) {
+aiBubble.textContent = "Error: " + err.message;
+} finally {
+sendBtn.disabled = false;
+input.focus();
+}
+});>
