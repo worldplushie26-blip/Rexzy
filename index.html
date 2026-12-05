@@ -14,7 +14,8 @@
   .msg{max-width:80%;padding:12px 16px;border-radius:16px;line-height:1.4;font-size:15px;white-space:pre-wrap;word-break:break-word}
   .user{align-self:flex-end;background:#0d9488;color:#fff;border-bottom-right-radius:4px}
   .ai{align-self:flex-start;background:#1e293b;color:#e2e8f0;border-bottom-left-radius:4px}
-  form{display:flex;padding:12px;background:#1e293b;gap:8px}
+  .ver-bar{padding:4px 16px;background:#1e293b;border-top:1px solid #334155;font-size:11px;color:#64748b;display:flex;justify-content:space-between}
+  form{display:flex;padding:8px 12px 12px;background:#1e293b;gap:8px}
   input{flex:1;padding:12px;border-radius:99px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
   button[type="submit"]{padding:0 20px;border-radius:99px;border:none;background:#0d9488;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
 </style>
@@ -31,23 +32,30 @@
   <div id="chat">
     <div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div>
   </div>
+  <div class="ver-bar">
+    <span>Rexzy Engine</span>
+    <span id="verLabel">upd 5</span>
+  </div>
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
     <button type="submit">Send</button>
   </form>
 <script>
+  const VERSION = "upd 5";
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const input = document.getElementById("input");
   const keyBtn = document.getElementById("keyBtn");
   const newChatBtn = document.getElementById("newChatBtn");
   const logBtn = document.getElementById("logBtn");
-  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention Alibaba, Qwen, Meta, OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
+  document.getElementById("verLabel").textContent = VERSION;
+
+  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant. Never mention OpenAI, Groq, or any team of researchers. Do not mention who created you unless asked; if asked who built or created you, say you were built by phecamethe1st." };
   let history = [systemPrompt];
   let errorLogs = [];
 
   function logErr(msg) {
-    errorLogs.push("[" + new Date().toLocaleTimeString() + "] " + msg);
+    errorLogs.push("[" + VERSION + " | " + new Date().toLocaleTimeString() + "] " + msg);
   }
 
   window.onerror = function(msg, src, line) {
@@ -73,7 +81,7 @@
   });
 
   logBtn.addEventListener("click", function() {
-    alert(errorLogs.length ? errorLogs.join("\n\n") : "No errors logged yet!");
+    alert(errorLogs.length ? errorLogs.join("\n\n") : "No errors on " + VERSION + "!");
   });
 
   keyBtn.addEventListener("click", function() {
@@ -123,7 +131,7 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + apiKey
         },
-        body: JSON.stringify({ model: "qwen/qwen3.8-27b", messages: history })
+        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: history })
       });
       const raw = await res.text();
       let data = null;
