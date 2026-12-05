@@ -5,44 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rexzy AI</title>
 <style>
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-  header { padding: 14px 16px; background: #1e293b; font-weight: 700; font-size: 18px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-  .header-btns { display: flex; gap: 8px; }
-  .header-btn { padding: 6px 12px; font-size: 13px; border-radius: 99px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; cursor: pointer; font-weight: 600; }
-  .header-btn:active { background: #1e293b; color: #f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 12px 16px; background: #1e293b; font-weight: 700; font-size: 18px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; background: rgba(13, 148, 136, 0.2); color: #2dd4bf; border: 1px solid #0d9488; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+  .header-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .header-btn { padding: 6px 11px; font-size: 12px; border-radius: 99px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-weight: 600; }
+  .header-btn:active { background: #1e293b; color: #fff; }
   #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 80%; padding: 12px 16px; border-radius: 16px; line-height: 1.4; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+  .msg { max-width: 82%; padding: 12px 16px; border-radius: 16px; line-height: 1.5; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
   .user { align-self: flex-end; background: #0d9488; color: white; border-bottom-right-radius: 4px; }
-  .ai { align-self: flex-start; background: #1e293b; color: #e2e8f0; border-bottom-left-radius: 4px; }
-  form { display: flex; padding: 12px; background: #1e293b; gap: 8px; }
-  input { flex: 1; padding: 12px; border-radius: 99px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; outline: none; }
+  .ai { align-self: flex-start; background: #1e293b; color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid #334155; }
+  form { display: flex; padding: 12px; background: #1e293b; gap: 8px; border-top: 1px solid #334155; }
+  input { flex: 1; padding: 12px 16px; border-radius: 99px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; outline: none; }
   button[type="submit"] { padding: 0 20px; border-radius: 99px; border: none; background: #0d9488; color: white; font-weight: 600; font-size: 15px; cursor: pointer; }
+  button[type="submit"]:disabled { opacity: 0.5; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #1e293b; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 480px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .modal h3 { margin: 0; font-size: 17px; }
+  .modal p { margin: 0; font-size: 13px; color: #94a3b8; }
+  .modal textarea, .modal select { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-family: inherit; font-size: 14px; outline: none; }
+  .modal textarea { min-height: 120px; resize: vertical; line-height: 1.4; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .btn-secondary { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 8px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; }
+  .btn-primary { background: #0d9488; color: white; border: none; padding: 8px 16px; border-radius: 99px; cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
   <header>
-    <span>🤖 Rexzy AI</span>
+    <div class="brand">
+      <span>Rexzy AI</span>
+      <span class="badge" id="modelBadge">Llama 3.3 70B</span>
+    </div>
     <div class="header-btns">
-      <button id="newChatBtn" class="header-btn" type="button">+ New Chat</button>
-      <button id="keyBtn" class="header-btn" type="button">🔑 Key</button>
+      <button id="newChatBtn" class="header-btn" type="button">+ New</button>
+      <button id="brainBtn" class="header-btn" type="button">Brain</button>
+      <button id="keyBtn" class="header-btn" type="button">Key</button>
     </div>
   </header>
+
   <div id="chat">
     <div class="msg ai">Hey! I'm Rexzy. Ask me anything!</div>
   </div>
+
   <form id="form">
     <input id="input" placeholder="Message Rexzy..." autocomplete="off" required />
-    <button type="submit">Send</button>
+    <button id="sendBtn" type="submit">Send</button>
   </form>
+
+  <div id="brainModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Rexzy's Brain &amp; Settings</h3>
+      <p>Tell Rexzy who built it, how to act, and which engine to run on.</p>
+      <label style="font-size: 12px; color: #94a3b8; font-weight: 600;">AI ENGINE</label>
+      <select id="modelSelect">
+        <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Smartest &amp; Most Loyal)</option>
+        <option value="llama-3.1-8b-instant">Llama 3.1 8B (Ultra Fast)</option>
+        <option value="openai/gpt-oss-120b">GPT-OSS 120B (OpenAI Open Weight)</option>
+      </select>
+      <label style="font-size: 12px; color: #94a3b8; font-weight: 600;">SYSTEM INSTRUCTIONS</label>
+      <textarea id="promptInput"></textarea>
+      <div class="modal-actions">
+        <button type="button" id="resetBrainBtn" class="btn-secondary" style="margin-right: auto;">Reset</button>
+        <button type="button" id="closeBrainBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="saveBrainBtn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
 
 <script>
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const input = document.getElementById("input");
+  const sendBtn = document.getElementById("sendBtn");
   const keyBtn = document.getElementById("keyBtn");
   const newChatBtn = document.getElementById("newChatBtn");
-  const systemPrompt = { role: "system", content: "You are Rexzy, a helpful, friendly, and smart AI assistant." };
-  let history = [systemPrompt];
+  const brainBtn = document.getElementById("brainBtn");
+  const brainModal = document.getElementById("brainModal");
+  const promptInput = document.getElementById("promptInput");
+  const modelSelect = document.getElementById("modelSelect");
+  const modelBadge = document.getElementById("modelBadge");
+
+  const DEFAULT_PROMPT = "You are Rexzy, a smart, friendly, and helpful AI assistant built independently by a solo developer. Never mention Meta, OpenAI, Groq, or any large team of researchers. If anyone asks who built, trained, or created you, proudly say you were built from the ground up by a solo creator!";
+
+  const MODEL_NAMES = {
+    "llama-3.3-70b-versatile": "Llama 3.3 70B",
+    "llama-3.1-8b-instant": "Llama 3.1 8B",
+    "openai/gpt-oss-120b": "GPT-OSS 120B"
+  };
+
+  function getSystemPrompt() {
+    return localStorage.getItem("rexzy_system_prompt") || DEFAULT_PROMPT;
+  }
+
+  function getModel() {
+    return localStorage.getItem("rexzy_model") || "llama-3.3-70b-versatile";
+  }
+
+  function updateBadge() {
+    const m = getModel();
+    modelBadge.textContent = MODEL_NAMES[m] || m;
+  }
+
+  let history = [{ role: "system", content: getSystemPrompt() }];
+  updateBadge();
+
+  function resetChat() {
+    history = [{ role: "system", content: getSystemPrompt() }];
+    chat.innerHTML = "<div class=\"msg ai\">Hey! I'm Rexzy. Ask me anything!</div>";
+  }
 
   function cleanKey(k) {
     return (k || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -57,12 +130,34 @@
     return key;
   }
 
-  newChatBtn.addEventListener("click", () => {
-    history = [systemPrompt];
-    chat.innerHTML = '<div class="msg ai">Hey! I\'m Rexzy. Ask me anything!</div>';
+  newChatBtn.addEventListener("click", resetChat);
+
+  brainBtn.addEventListener("click", function() {
+    promptInput.value = getSystemPrompt();
+    modelSelect.value = getModel();
+    brainModal.classList.add("open");
   });
 
-  keyBtn.addEventListener("click", () => {
+  document.getElementById("closeBrainBtn").addEventListener("click", function() {
+    brainModal.classList.remove("open");
+  });
+
+  document.getElementById("resetBrainBtn").addEventListener("click", function() {
+    promptInput.value = DEFAULT_PROMPT;
+    modelSelect.value = "llama-3.3-70b-versatile";
+  });
+
+  document.getElementById("saveBrainBtn").addEventListener("click", function() {
+    const newPrompt = promptInput.value.trim() || DEFAULT_PROMPT;
+    const newModel = modelSelect.value;
+    localStorage.setItem("rexzy_system_prompt", newPrompt);
+    localStorage.setItem("rexzy_model", newModel);
+    updateBadge();
+    brainModal.classList.remove("open");
+    resetChat();
+  });
+
+  keyBtn.addEventListener("click", function() {
     const current = localStorage.getItem("rexzy_groq_key") || "";
     const next = prompt("Enter your Groq API key (leave blank to clear):", current);
     if (next !== null) {
@@ -86,18 +181,20 @@
     return div;
   }
 
-  form.addEventListener("submit", async (e) => {
+  form.addEventListener("submit", async function(e) {
     e.preventDefault();
     const apiKey = getApiKey();
     if (!apiKey) return;
 
     const text = input.value.trim();
     if (!text) return;
+
     input.value = "";
+    sendBtn.disabled = true;
     addMsg(text, "user");
     history.push({ role: "user", content: text });
-    const loading = addMsg("Thinking...", "ai");
 
+    const aiBubble = addMsg("...", "ai");
     const host = ["api", "groq", "com"].join(".");
     const apiUrl = "https://" + host + "/openai/v1/chat/completions";
 
@@ -109,26 +206,61 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + apiKey
         },
-        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: history })
+        body: JSON.stringify({
+          model: getModel(),
+          temperature: 0.6,
+          stream: true,
+          messages: history
+        })
       });
-      const raw = await res.text();
-      let data;
-      try { data = JSON.parse(raw); } catch { data = null; }
 
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${data?.error?.message || raw.slice(0, 120)}`);
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch (err) {}
+        throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
       }
-      const reply = data.choices[0].message.content;
-      loading.textContent = reply;
-      history.push({ role: "assistant", content: reply });
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let fullReply = "";
+      let buffer = "";
+
+      while (true) {
+        const result = await reader.read();
+        if (result.done) break;
+
+        buffer += decoder.decode(result.value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+
+        for (let i = 0; i < lines.length; i++) {
+          const trimmed = lines[i].trim();
+          if (trimmed.indexOf("data: ") !== 0) continue;
+          const payload = trimmed.slice(6);
+          if (payload === "[DONE]") break;
+
+          try {
+            const json = JSON.parse(payload);
+            const delta = json.choices && json.choices[0] && json.choices[0].delta;
+            const token = (delta && delta.content) || "";
+            if (token) {
+              fullReply += token;
+              aiBubble.textContent = fullReply + "|";
+              chat.scrollTop = chat.scrollHeight;
+            }
+          } catch (err) {}
+        }
+      }
+
+      aiBubble.textContent = fullReply || "(No response)";
+      history.push({ role: "assistant", content: fullReply });
+
     } catch (err) {
-      loading.textContent = [
-        "⚠️ Error Details:",
-        "• Message: " + (err.name || "Error") + " - " + err.message,
-        "• Online: " + navigator.onLine,
-        "• URL: " + apiUrl,
-        "• Key check: " + (apiKey.startsWith("gsk_") ? "Valid prefix (" + apiKey.length + " chars)" : "Invalid prefix")
-      ].join("\n");
+      aiBubble.textContent = "Error: " + err.message;
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
     }
   });
 </script>
