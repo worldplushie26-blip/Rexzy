@@ -233,8 +233,27 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
       return hits.length ? hits.join("\n") : "No instant web snippets found.";
     } catch (_) { return "Web lookup unavailable offline."; }
   }
+vibeSelect.onchange = () => {
+    const isWx = vibeSelect.value === "weatherflux";
+    document.body.classList.toggle("weatherflux", isWx);
+    document.getElementById("modeBadge").textContent = isWx ? "⛈️ WeatherFlux • Live Radar" : (activeVer === "10.5" ? "Classic Bubble UI • Text Only" : "Groq LPU • Multimodal");
+    if (!history.length) bootChat();
+  };
 
   async function fetchWeatherFlux(query) {
+    try {
+      const placeMatch = query.match(/(?:in|for|at)\s+([a-zA-Z\s,]{2,30})/i);
+      const place = placeMatch ? placeMatch[1].trim() : "Brisbane";
+      const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(place) + "&count=1&language=en&format=json")).json();
+      const loc = geo.results?.[0]; if (!loc) return { text: "", radar: null };
+      const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,dew_point_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,cape&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`)).json();
+      const c = wx.current;
+      return {
+        text: `\nLive WeatherFlux for ${loc.name}, ${loc.country}: Temp ${c.temperature_2m}°C (Dew Point ${c.dew_point_2m}°C, feels ${c.apparent_temperature}°C), Humidity ${c.relative_humidity_2m}%, CAPE ${c.cape ?? 0} J/kg, Wind ${c.wind_speed_10m} km/h (gusts ${c.wind_gusts_10m} km/h), Precip ${c.precipitation} mm. 3-day max/min: ${wx.daily.temperature_2m_max.join("/")}°C / ${wx.daily.temperature_2m_min.join("/")}°C (rain chance ${wx.daily.precipitation_probability_max.join("/")}%).`,
+        radar: { lat: loc.latitude, lon: loc.longitude, name: loc.name }
+      };
+    } catch (_) { return { text: "", radar: null }; }
+  }
     try {
       const placeMatch = query.match(/(?:in|for|at)\s+([a-zA-Z\s,]{2,30})/i);
       const place = placeMatch ? placeMatch[1].trim() : "Brisbane";
