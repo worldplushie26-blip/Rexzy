@@ -385,4 +385,47 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
       if (activeVer === "11.0" && webMode && text) extraSys += "\nLive web context for this query (cite naturally if relevant):\n" + await searchWeb(text);
       if (vibeSelect.value === "weatherflux" && text) {
         const wxRes = await fetchWeatherFlux(text);
-        extraSys += wx
+extraSys += wxRes.text;
+        radarData = wxRes.radar;
+      }
+      if (wantsImage) extraSys += "\nThe user wants an image generated. Reply with ONLY a vivid, detailed 1-sentence image prompt describing their request, nothing else.";
+
+      const modelId = imgSnap ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b";
+      const pastMsgs = history.slice(-8, -1).map(m => ({ role: m.role, content: m.content }));
+      const lastUserMsg = imgSnap ? { role: "user", content: [{ type: "text", text: text || "What is in this image?" }, { type: "image_url", image_url: { url: imgSnap } }] } : { role: "user", content: text };
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST", mode: "cors",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
+        body: JSON.stringify({ model: modelId, max_tokens: 900, temperature: 0.75, messages: [getSystemPrompt(extraSys), ...pastMsgs, lastUserMsg] })
+      });
+      const raw = await res.text();
+      let data = null; try { data = JSON.parse(raw); } catch (_) {}
+      if (!res.ok) throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
+
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (!reply) throw new Error("Empty response from model.");
+      const sec = ((performance.now() - t0) / 1000).toFixed(2);
+      const tokens = data.usage?.completion_tokens || 0;
+      const tps = tokens && Number(sec) > 0 ? Math.round(tokens / Number(sec)) : 0;
+      const stats = tps ? `⚡ ${sec}s • ${tps} t/s` : `⚡ ${sec}s`;
+
+      let genImgUrl = null, displayReply = reply;
+      if (wantsImage) {
+        genImgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(reply) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 99999);
+        displayReply = "Here is what I created for you:";
+      }
+      loader.row.remove();
+      renderBubble(displayReply, "ai", { stats, genImgUrl, radar: radarData });
+      history.push({ role: "assistant", content: displayReply, genImgUrl }); saveChat();
+      if (voiceMode) speakText(displayReply, () => { if (voiceMode) startListening(); });
+    } catch (err) {
+      history.pop(); const d = "Error: " + err.message; logErr(d); loader.row.remove(); renderBubble(d, "ai");
+      if (voiceMode) startListening();
+    } finally { sendBtn.disabled = false; input.focus(); }
+  };
+
+  applyVersion(activeVer);
+</script>
+</body>
+</html>
