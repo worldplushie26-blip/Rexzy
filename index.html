@@ -315,12 +315,13 @@ input#input{flex:1;background:transparent;border:none;color:var(--text);font-siz
   document.getElementById("devLogBtn").onclick = () => { renderDevLogs(); devModal.classList.add("open"); };
   document.getElementById("closeDevBtn").onclick = () => devModal.classList.remove("open");
   document.getElementById("googleAdminBtn").onclick = () => {
-    const email = prompt("Admin Google Email (" + ADMIN_EMAIL + "):");
-    if (email && email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-      isAdmin = true; document.getElementById("devEditor").classList.add("unlocked");
+    const pin = prompt("Enter Admin PIN:");
+    if (pin && pin.trim() === "51226") {
+      isAdmin = true;
+      document.getElementById("devEditor").classList.add("unlocked");
       document.getElementById("googleAdminBtn").textContent = "✓ Admin";
-    } else if (email !== null) {
-      alert("Read-only mode: only " + ADMIN_EMAIL + " can edit the Dev Log.");
+    } else if (pin !== null) {
+      alert("Incorrect PIN. Read-only mode.");
     }
   };
   document.getElementById("postDevBtn").onclick = () => {
