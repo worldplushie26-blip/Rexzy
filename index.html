@@ -304,7 +304,18 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
     }
     row.appendChild(bub);
     if (sender === "ai" && !opts.isLoader) {
-      const act = document
+    const act = document.createElement("div"); act.className = "actions";
+      const cp = document.createElement("button"); cp.className = "act"; cp.type = "button"; cp.textContent = "Copy";
+      cp.onclick = () => { navigator.clipboard.writeText(opts.genImgUrl || text); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
+      const sp = document.createElement("button"); sp.className = "act"; sp.type = "button"; sp.textContent = "🔊 Speak";
+      sp.onclick = () => speakText(text);
+      act.append(cp, sp);
+      if (opts.stats) { const st = document.createElement("span"); st.className = "speed"; st.textContent = opts.stats; act.appendChild(st); }
+      row.appendChild(act);
+    }
+    chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    return { row, bub };
+  }
       function bootChat() {
     chat.innerHTML = "";
     if (!history.length && activeVer === "11.0") {
