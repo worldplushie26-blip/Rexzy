@@ -80,6 +80,7 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
 .radar-card iframe{width:100%;height:260px;border:none;display:block}
 </style>
 </head>
+<body>
   <header>
     <div class="brand-wrap">
       <div class="brand"><span class="dot-live"></span>Rexzy</div>
@@ -133,7 +134,7 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
       <div class="modal-head">
         <h3>📋 Rexzy AI — Dev Log</h3>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button id="googleAdminBtn" class="icon-btn" type="button">Sign in (Admin)</button>
+          <button id="googleAdminBtn" class="icon-btn" type="button">Admin</button>
           <button id="closeDevBtn" class="icon-btn" type="button">✕</button>
         </div>
       </div>
@@ -154,10 +155,9 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
   let history = JSON.parse(localStorage.getItem("rexzy_chat_v10") || "[]");
   let memories = JSON.parse(localStorage.getItem("rexzy_memories_v10") || "[]");
   let devLogs = JSON.parse(localStorage.getItem("rexzy_devlog_v1") || JSON.stringify([
-    { ver: "upd:11.0", date: "2026-12-06", text: "Added custom Voice Chat mode, WeatherFlux mode, and Dev Log." }
+    { ver: "upd:11.0", date: "2026-12-06", text: "Added custom Voice Chat mode, WeatherFlux mode with Live Radar, and Dev Log." }
   ]));
   let errorLogs = [], pendingImage = null, webMode = false, drawMode = false, voiceMode = false, isAdmin = false;
-  const ADMIN_EMAIL = "worldplushie26@gmail.com";
 
   const VIBES = {
     chill: "You are Rexzy, a smart, chill, helpful AI assistant with natural flow.",
@@ -194,7 +194,7 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
     const isLegacy = v === "10.5";
     document.body.classList.toggle("legacy-v10", isLegacy);
     document.getElementById("toolBar").style.display = isLegacy ? "none" : "flex";
-    document.getElementById("modeBadge").textContent = isLegacy ? "Classic Bubble UI • Text Only" : "Groq LPU • Multimodal";
+    document.getElementById("modeBadge").textContent = vibeSelect.value === "weatherflux" ? "⛈️ WeatherFlux • Live Radar" : (isLegacy ? "Classic Bubble UI • Text Only" : "Groq LPU • Multimodal");
     document.getElementById("verFoot").textContent = "upd:" + v;
     if (isLegacy) { clearPendingImage(); webMode = false; drawMode = false; stopVoiceMode(); }
     bootChat();
@@ -220,7 +220,6 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
     };
     reader.readAsDataURL(file);
   };
-
   const webBtn = document.getElementById("webBtn"), drawBtn = document.getElementById("drawBtn"), voiceBtn = document.getElementById("voiceBtn");
   webBtn.onclick = () => { webMode = !webMode; if (webMode) drawMode = false; webBtn.classList.toggle("active", webMode); drawBtn.classList.remove("active"); };
   drawBtn.onclick = () => { drawMode = !drawMode; if (drawMode) webMode = false; drawBtn.classList.toggle("active", drawMode); webBtn.classList.remove("active"); };
@@ -233,7 +232,8 @@ body.weatherflux .dot-live{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
       return hits.length ? hits.join("\n") : "No instant web snippets found.";
     } catch (_) { return "Web lookup unavailable offline."; }
   }
-vibeSelect.onchange = () => {
+
+  vibeSelect.onchange = () => {
     const isWx = vibeSelect.value === "weatherflux";
     document.body.classList.toggle("weatherflux", isWx);
     document.getElementById("modeBadge").textContent = isWx ? "⛈️ WeatherFlux • Live Radar" : (activeVer === "10.5" ? "Classic Bubble UI • Text Only" : "Groq LPU • Multimodal");
@@ -245,83 +245,8 @@ vibeSelect.onchange = () => {
       const placeMatch = query.match(/(?:in|for|at)\s+([a-zA-Z\s,]{2,30})/i);
       const place = placeMatch ? placeMatch[1].trim() : "Brisbane";
       const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(place) + "&count=1&language=en&format=json")).json();
-      const loc = geo.results?.[0]; if (!loc) return { text: "", radar: null };
-      const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,dew_point_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,cape&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`)).json();
-      const c = wx.current;
-      return {
-        text: `\nLive WeatherFlux for ${loc.name}, ${loc.country}: Temp ${c.temperature_2m}°C (Dew Point ${c.dew_point_2m}°C, feels ${c.apparent_temperature}°C), Humidity ${c.relative_humidity_2m}%, CAPE ${c.cape ?? 0} J/kg, Wind ${c.wind_speed_10m} km/h (gusts ${c.wind_gusts_10m} km/h), Precip ${c.precipitation} mm. 3-day max/min: ${wx.daily.temperature_2m_max.join("/")}°C / ${wx.daily.temperature_2m_min.join("/")}°C (rain chance ${wx.daily.precipitation_probability_max.join("/")}%).`,
-        radar: { lat: loc.latitude, lon: loc.longitude, name: loc.name }
-      };
-    } catch (_) { return { text: "", radar: null }; }
-  }
-    try {
-      const placeMatch = query.match(/(?:in|for|at)\s+([a-zA-Z\s,]{2,30})/i);
-      const place = placeMatch ? placeMatch[1].trim() : "Brisbane";
-      const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(place) + "&count=1&language=en&format=json")).json();
-      const loc = geo.results?.[0]; if (!loc) return "";
-      const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`)).json();
-      const c = wx.current;
-      return `\nLive WeatherFlux data for ${loc.name}, ${loc.country}: Temp ${c.temperature_2m}°C (feels ${c.apparent_temperature}°C), Humidity ${c.relative_humidity_2m}%, Wind ${c.wind_speed_10m} km/h (gusts ${c.wind_gusts_10m} km/h), Precip ${c.precipitation} mm. 3-day max/min: ${wx.daily.temperature_2m_max.join("/")}°C / ${wx.daily.temperature_2m_min.join("/")}°C.`;
-    } catch (_) { return ""; }
-  }
-
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  function startListening() {
-    if (!voiceMode || !SpeechRec) return;
-    recognition = new SpeechRec(); recognition.lang = "en-US"; recognition.interimResults = false;
-    recognition.onresult = (e) => { const t = e.results[0][0].transcript; if (t.trim()) { input.value = t; form.requestSubmit(); } };
-    recognition.onerror = () => { if (voiceMode) setTimeout(startListening, 800); };
-    try { recognition.start(); } catch (_) {}
-  }
-  function stopVoiceMode() {
-    voiceMode = false; voiceBtn.classList.remove("voice-on"); voiceBtn.textContent = "🎙️ Voice";
-    if (recognition) { try { recognition.abort(); } catch (_) {} }
-    speechSynthesis.cancel();
-  }
-  voiceBtn.onclick = () => {
-    if (!SpeechRec) return alert("Voice Chat requires Chrome, Edge, or Safari with Speech Recognition.");
-    if (voiceMode) stopVoiceMode();
-    else { voiceMode = true; voiceBtn.classList.add("voice-on"); voiceBtn.textContent = "🎙️ Listening..."; startListening(); }
-  };
-  function speakText(text, onDone) {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/rexzy/gi, "Rex zee"));
-    u.onend = () => { if (onDone) onDone(); };
-    speechSynthesis.speak(u);
-  }
-    function renderBubble(text, sender, opts = {}) {
-    const row = document.createElement("div"); row.className = "msg-row " + sender;
-    if (sender === "ai" && activeVer === "11.0") {
-      const head = document.createElement("div"); head.className = "ai-head";
-      head.innerHTML = '<div class="avatar">R</div><span>Rexzy</span>';
-      row.appendChild(head);
-    }
-    const bub = document.createElement("div"); bub.className = "bubble";
-    if (opts.userImg) { const im = document.createElement("img"); im.src = opts.userImg; im.className = "msg-img"; bub.appendChild(im); }
-    if (opts.isLoader) bub.innerHTML += '<div class="dots"><span></span><span></span><span></span></div>';
-    else if (text) { const span = document.createElement("span"); span.textContent = text; bub.appendChild(span); }
-    if (opts.genImgUrl) {
-      const card = document.createElement("div"); card.className = "gen-card";
-      card.innerHTML = `<img src="${opts.genImgUrl}" alt="Generated" onerror="this.alt='Image host unavailable — try again.'"/><div class="gen-foot"><span>Generated by Rexzy</span><a href="${opts.genImgUrl}" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600">Open HD ↗</a></div>`;
-      bub.appendChild(card);
-    }
-    row.appendChild(bub);
-    if (sender === "ai" && !opts.isLoader) {
-      const act = document.createElement("div"); act.className = "actions";
-      const cp = document.createElement("button"); cp.className = "act"; cp.type = "button"; cp.textContent = "Copy";
-      cp.onclick = () => { navigator.clipboard.writeText(opts.genImgUrl || text); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
-      const sp = document.createElement("button"); sp.className = "act"; sp.type = "button"; sp.textContent = "🔊 Speak";
-      sp.onclick = () => speakText(text);
-      act.append(cp, sp);
-      if (opts.stats) { const st = document.createElement("span"); st.className = "speed"; st.textContent = opts.stats; act.appendChild(st); }
-      row.appendChild(act);
-    }
-    chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
-    return { row, bub };
-  }
-
-  function bootChat() {
+      const loc = geo.results?.[0];
+      function bootChat() {
     chat.innerHTML = "";
     if (!history.length && activeVer === "11.0") {
       chat.innerHTML = '<div class="empty-hero"><h2>What can I help with?</h2><p>Fast LPU responses, photo analysis, WeatherFlux, voice chat, and image creation.</p><div class="grid-chips"><button class="chip" type="button">Who made you?</button><button class="chip" type="button">Draw a cyberpunk Tokyo street</button><button class="chip" type="button">Weather in Brisbane</button><button class="chip" type="button">Help me write clean Python</button></div></div>';
@@ -386,8 +311,13 @@ vibeSelect.onchange = () => {
 
     try {
       let extraSys = "";
+      let radarData = null;
       if (activeVer === "11.0" && webMode && text) extraSys += "\nLive web context for this query (cite naturally if relevant):\n" + await searchWeb(text);
-      if (vibeSelect.value === "weatherflux" && text) extraSys += await fetchWeatherFlux(text);
+      if (vibeSelect.value === "weatherflux" && text) {
+        const wxRes = await fetchWeatherFlux(text);
+        extraSys += wxRes.text;
+        radarData = wxRes.radar;
+      }
       if (wantsImage) extraSys += "\nThe user wants an image generated. Reply with ONLY a vivid, detailed 1-sentence image prompt describing their request, nothing else.";
 
       const modelId = imgSnap ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b";
@@ -408,24 +338,4 @@ vibeSelect.onchange = () => {
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       const tokens = data.usage?.completion_tokens || 0;
       const tps = tokens && Number(sec) > 0 ? Math.round(tokens / Number(sec)) : 0;
-      const stats = tps ? `⚡ ${sec}s • ${tps} t/s` : `⚡ ${sec}s`;
-
-      let genImgUrl = null, displayReply = reply;
-      if (wantsImage) {
-        genImgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(reply) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 99999);
-        displayReply = "Here is what I created for you:";
-      }
-      loader.row.remove();
-      renderBubble(displayReply, "ai", { stats, genImgUrl });
-      history.push({ role: "assistant", content: displayReply, genImgUrl }); saveChat();
-      if (voiceMode) speakText(displayReply, () => { if (voiceMode) startListening(); });
-    } catch (err) {
-      history.pop(); const d = "Error: " + err.message; logErr(d); loader.row.remove(); renderBubble(d, "ai");
-      if (voiceMode) startListening();
-    } finally { sendBtn.disabled = false; input.focus(); }
-  };
-
-  applyVersion(activeVer);
-</script>
-</body>
-</html>
+      const stats = tps ?
