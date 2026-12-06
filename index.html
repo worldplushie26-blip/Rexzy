@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Rexzy AI">
 <title>Rexzy AI — upd:11.0</title>
 <style>
-  :root { --bg:#212121; --sidebar:#171717; --surface:#2f2f2f; --border:rgba(255,255,255,.1); --text:#ececec; --muted:#9b9b9b; --accent:#10a37f; --cyan:#38bdf8; }
+  :root { --bg:#212121; --sidebar:#171717; --surface:#2f2f2f; --border:rgba(255,255,255,.1); --text:#ececec; --muted:#9b9b9b; --accent:#10a37f; --cyan:#38bdf8; --danger:#ef4444; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
   header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:10; }
@@ -16,7 +16,7 @@
   .brand { font-weight:700; font-size:16px; letter-spacing:-.2px; display:flex; align-items:center; gap:7px; }
   .dot-live { width:8px; height:8px; border-radius:50%; background:var(--accent); }
   select.ver-pick { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:12px; font-weight:600; cursor:pointer; outline:none; }
-  .hdr-btns { display:flex; gap:6px; align-items:center; }
+  .hdr-btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .icon-btn { padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-weight:500; transition:.15s; }
   .icon-btn:hover, .icon-btn:active { background:var(--surface); color:var(--text); }
   .sub-bar { padding:6px 16px; background:var(--sidebar); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
@@ -31,35 +31,35 @@
   body.legacy-v10 .ai .bubble { background:#111827; border:1px solid rgba(56,189,248,.2); padding:12px 16px; border-radius:18px; max-width:84%; }
   body.legacy-v10 .user .bubble { background:linear-gradient(135deg,#0d9488,#0284c7); color:#fff; }
   .ai-head { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; }
-  .avatar { width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,#10a37f,#38bdf8); color:#041014; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; }
-  .msg-img { max-width:280px; border-radius:14px; margin-bottom:8px; border:1px solid var(--border); display:block; }
-  .gen-card { margin-top:8px; background:var(--sidebar); border:1px solid var(--border); border-radius:16px; overflow:hidden; max-width:360px; }
-  .gen-card img { width:100%; display:block; }
-  .gen-foot { padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
-  .actions { display:flex; gap:10px; margin-top:8px; align-items:center; flex-wrap:wrap; }
-  .act { background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; padding:2px 4px; }
-  .act:hover { color:var(--text); }
-  .speed { color:var(--cyan); font-size:11.5px; font-weight:600; }
-  .empty-hero { margin:auto; text-align:center; max-width:440px; padding:20px; }
-  .empty-hero h2 { font-size:22px; margin:0 0 8px; font-weight:700; }
-  .empty-hero p { font-size:13.5px; color:var(--muted); margin:0 0 18px; }
-  .grid-chips { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .chip { text-align:left; padding:10px 12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:12.5px; cursor:pointer; }
-  .composer-wrap { padding:8px 14px 16px; background:var(--bg); }
+  .avatar { width:22px; height:22px; border-radius:
+    .composer-wrap { padding:8px 14px 16px; background:var(--bg); }
   .composer { max-width:740px; margin:0 auto; background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
   #imgPreviewWrap { display:none; align-items:center; gap:8px; padding:4px; }
   #imgPreview { width:48px; height:48px; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
   .comp-row { display:flex; align-items:center; gap:8px; }
   input#input { flex:1; background:transparent; border:none; color:var(--text); font-size:15px; outline:none; padding:6px 4px; }
-  .tool-bar { display:flex; justify-content:space-between; align-items:center; }
-  .tools-left { display:flex; gap:6px; }
+  .tool-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+  .tools-left { display:flex; gap:6px; flex-wrap:wrap; }
   .pill { padding:5px 10px; border-radius:99px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:12px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:4px; }
   .pill.active { background:rgba(56,189,248,.16); border-color:var(--cyan); color:var(--cyan); }
+  .pill.voice-on { background:rgba(239,68,68,.18); border-color:var(--danger); color:#fca5a5; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.65} }
   #sendBtn { width:32px; height:32px; border-radius:50%; border:none; background:var(--text); color:#111; font-weight:800; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   #sendBtn:disabled { opacity:.35; }
   .dots span { display:inline-block; width:6px; height:6px; margin:0 2px; background:var(--muted); border-radius:50%; animation:bounce 1.2s infinite; }
   .dots span:nth-child(2){animation-delay:.2s} .dots span:nth-child(3){animation-delay:.4s}
   @keyframes bounce { 0%,80%,100%{transform:scale(.6);opacity:.4} 40%{transform:scale(1.1);opacity:1} }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:50; align-items:center; justify-content:center; padding:16px; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--sidebar); border:1px solid var(--border); border-radius:18px; max-width:520px; width:100%; max-height:82dvh; display:flex; flex-direction:column; overflow:hidden; }
+  .modal-head { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .modal-head h3 { margin:0; font-size:15px; }
+  .modal-body { padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; font-size:13.5px; }
+  .dev-entry { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .dev-meta { font-size:11px; color:var(--cyan); font-weight:600; margin-bottom:4px; display:flex; justify-content:space-between; }
+  .dev-editor { display:none; flex-direction:column; gap:8px; padding-top:10px; border-top:1px solid var(--border); }
+  .dev-editor.unlocked { display:flex; }
+  .dev-editor textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-family:inherit; font-size:13px; resize:vertical; min-height:68px; }
 </style>
 </head>
 <body>
@@ -73,13 +73,22 @@
     </div>
     <div class="hdr-btns">
       <button id="newChatBtn" class="icon-btn" type="button">+ New</button>
+      <button id="devLogBtn" class="icon-btn" type="button">Dev Log</button>
       <button id="memBtn" class="icon-btn" type="button">Memory</button>
       <button id="logBtn" class="icon-btn" type="button">Logs</button>
       <button id="keyBtn" class="icon-btn" type="button">Key</button>
     </div>
   </header>
   <div class="sub-bar">
-    <div>Persona: <select id="vibeSelect"><option value="chill">Smart & Chill</option><option value="honest">Brutally Honest</option><option value="coder">Coder Mode</option><option value="hype">Hype Man</option></select></div>
+    <div>Persona:
+      <select id="vibeSelect">
+        <option value="chill">Smart & Chill</option>
+        <option value="honest">Brutally Honest</option>
+        <option value="coder">Coder Mode</option>
+        <option value="hype">Hype Man</option>
+        <option value="weatherflux">⛈️ WeatherFlux</option>
+      </select>
+    </div>
     <span id="modeBadge">Groq LPU • Multimodal</span>
   </div>
   <div id="chat"></div>
@@ -96,29 +105,60 @@
           <button type="button" id="uploadBtn" class="pill">+ Photo</button>
           <button type="button" id="webBtn" class="pill">🌐 Search</button>
           <button type="button" id="drawBtn" class="pill">🎨 Image</button>
+          <button type="button" id="voiceBtn" class="pill">🎙️ Voice</button>
         </div>
         <span style="font-size:11px;color:var(--muted)" id="verFoot">upd:11.0</span>
       </div>
     </form>
   </div>
-<script>
-    let activeVer = localStorage.getItem("rexzy_ver") || "11.0";
+  <div id="devModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📋 Rexzy AI — Dev Log</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="googleAdminBtn" class="icon-btn" type="button">Sign in (Admin)</button>
+          <button id="closeDevBtn" class="icon-btn" type="button">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="devEntries"></div>
+        <div id="devEditor" class="dev-editor">
+          <textarea id="devNoteInput" placeholder="Write a new update note..."></textarea>
+          <button id="postDevBtn" class="icon-btn" type="button" style="background:var(--accent);color:#041014;border:none;font-weight:700;">Post Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  let activeVer = localStorage.getItem("rexzy_ver") || "11.0";
   const chat = document.getElementById("chat"), form = document.getElementById("form"), input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn");
   const vibeSelect = document.getElementById("vibeSelect"), verSelect = document.getElementById("verSelect"), fileInput = document.getElementById("fileInput");
+
   let history = JSON.parse(localStorage.getItem("rexzy_chat_v10") || "[]");
   let memories = JSON.parse(localStorage.getItem("rexzy_memories_v10") || "[]");
-  let errorLogs = [], pendingImage = null, webMode = false, drawMode = false;
+  let devLogs = JSON.parse(localStorage.getItem("rexzy_devlog_v1") || JSON.stringify([
+    { ver: "upd:11.0", date: "2026-12-06", text: "Added custom Voice Chat mode, WeatherFlux mode, and Dev Log." }
+  ]));
+  let errorLogs = [], pendingImage = null, webMode = false, drawMode = false, voiceMode = false, isAdmin = false;
+  const ADMIN_EMAIL = "worldplushie26@gmail.com";
 
   const VIBES = {
     chill: "You are Rexzy, a smart, chill, helpful AI assistant with natural flow.",
     honest: "You are Rexzy, a brutally honest, deadpan, witty AI assistant who keeps things funny.",
     coder: "You are Rexzy, an elite coding assistant. Give clean code examples and explain bugs clearly.",
-    hype: "You are Rexzy, an energetic, supportive AI hype man who encourages big ideas."
+    hype: "You are Rexzy, an energetic, supportive AI hype man who encourages big ideas.",
+    weatherflux: "You are Rexzy in WeatherFlux mode — a sharp, meteorology-focused assistant specializing in severe weather, convective setups, storms, and forecasts. Be concise, data-driven, and highlight key risks clearly."
   };
 
   function getSystemPrompt(extra = "") {
     const mem = memories.length ? "\nUser-taught memories: " + memories.join(" | ") : "";
-    return { role: "system", content: (VIBES[vibeSelect.value] || VIBES.chill) + " Never mention Meta, Llama, Alibaba, Qwen, OpenAI, or Groq. Only mention your creator if asked; if asked who built or created you, say you were built by phecamethe1st." + mem + extra };
+    const voiceNote = voiceMode ? "\nVoice Chat is active: keep your response conversational and concise (2-4 sentences) so it sounds natural spoken aloud." : "";
+    return {
+      role: "system",
+      content: (VIBES[vibeSelect.value] || VIBES.chill) +
+        " Never mention Meta, Llama, Alibaba, Qwen, OpenAI, or Groq. Only mention your creator if asked; if asked who built or created you, say you were built by phecamethe1st." +
+        mem + voiceNote + extra
+    };
   }
 
   const logErr = m => errorLogs.push("[" + activeVer + " " + new Date().toLocaleTimeString() + "] " + m);
@@ -133,23 +173,17 @@
   }
 
   function applyVersion(v) {
-    activeVer = v;
-    localStorage.setItem("rexzy_ver", v);
-    verSelect.value = v;
+    activeVer = v; localStorage.setItem("rexzy_ver", v); verSelect.value = v;
     const isLegacy = v === "10.5";
     document.body.classList.toggle("legacy-v10", isLegacy);
     document.getElementById("toolBar").style.display = isLegacy ? "none" : "flex";
     document.getElementById("modeBadge").textContent = isLegacy ? "Classic Bubble UI • Text Only" : "Groq LPU • Multimodal";
     document.getElementById("verFoot").textContent = "upd:" + v;
-    if (isLegacy) { clearPendingImage(); webMode = false; drawMode = false; }
+    if (isLegacy) { clearPendingImage(); webMode = false; drawMode = false; stopVoiceMode(); }
     bootChat();
   }
 
-  function clearPendingImage() {
-    pendingImage = null; fileInput.value = "";
-    document.getElementById("imgPreviewWrap").style.display = "none";
-  }
-
+  function clearPendingImage() { pendingImage = null; fileInput.value = ""; document.getElementById("imgPreviewWrap").style.display = "none"; }
   document.getElementById("uploadBtn").onclick = () => fileInput.click();
   document.getElementById("clearImgBtn").onclick = clearPendingImage;
   fileInput.onchange = (e) => {
@@ -159,8 +193,7 @@
       const img = new Image();
       img.onload = () => {
         const max = 800, scale = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = img.width * scale; c.height = img.height * scale;
+        const c = document.createElement("canvas"); c.width = img.width * scale; c.height = img.height * scale;
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         pendingImage = c.toDataURL("image/jpeg", 0.8);
         document.getElementById("imgPreview").src = pendingImage;
@@ -171,19 +204,57 @@
     reader.readAsDataURL(file);
   };
 
-  const webBtn = document.getElementById("webBtn"), drawBtn = document.getElementById("drawBtn");
+  const webBtn = document.getElementById("webBtn"), drawBtn = document.getElementById("drawBtn"), voiceBtn = document.getElementById("voiceBtn");
   webBtn.onclick = () => { webMode = !webMode; if (webMode) drawMode = false; webBtn.classList.toggle("active", webMode); drawBtn.classList.remove("active"); };
   drawBtn.onclick = () => { drawMode = !drawMode; if (drawMode) webMode = false; drawBtn.classList.toggle("active", drawMode); webBtn.classList.remove("active"); };
+
   async function searchWeb(query) {
     try {
-      const r = await fetch("https://wikipedia.org" + encodeURIComponent(query) + "&utf8=&format=json&origin=*&srlimit=3");
+      const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(query) + "&utf8=&format=json&origin=*&srlimit=3");
       const j = await r.json();
       const hits = (j.query?.search || []).map(s => "• " + s.title + ": " + s.snippet.replace(/<[^>]+>/g, ""));
       return hits.length ? hits.join("\n") : "No instant web snippets found.";
     } catch (_) { return "Web lookup unavailable offline."; }
   }
 
-  function renderBubble(text, sender, opts = {}) {
+  async function fetchWeatherFlux(query) {
+    try {
+      const placeMatch = query.match(/(?:in|for|at)\s+([a-zA-Z\s,]{2,30})/i);
+      const place = placeMatch ? placeMatch[1].trim() : "Brisbane";
+      const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(place) + "&count=1&language=en&format=json")).json();
+      const loc = geo.results?.[0]; if (!loc) return "";
+      const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`)).json();
+      const c = wx.current;
+      return `\nLive WeatherFlux data for ${loc.name}, ${loc.country}: Temp ${c.temperature_2m}°C (feels ${c.apparent_temperature}°C), Humidity ${c.relative_humidity_2m}%, Wind ${c.wind_speed_10m} km/h (gusts ${c.wind_gusts_10m} km/h), Precip ${c.precipitation} mm. 3-day max/min: ${wx.daily.temperature_2m_max.join("/")}°C / ${wx.daily.temperature_2m_min.join("/")}°C.`;
+    } catch (_) { return ""; }
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  function startListening() {
+    if (!voiceMode || !SpeechRec) return;
+    recognition = new SpeechRec(); recognition.lang = "en-US"; recognition.interimResults = false;
+    recognition.onresult = (e) => { const t = e.results[0][0].transcript; if (t.trim()) { input.value = t; form.requestSubmit(); } };
+    recognition.onerror = () => { if (voiceMode) setTimeout(startListening, 800); };
+    try { recognition.start(); } catch (_) {}
+  }
+  function stopVoiceMode() {
+    voiceMode = false; voiceBtn.classList.remove("voice-on"); voiceBtn.textContent = "🎙️ Voice";
+    if (recognition) { try { recognition.abort(); } catch (_) {} }
+    speechSynthesis.cancel();
+  }
+  voiceBtn.onclick = () => {
+    if (!SpeechRec) return alert("Voice Chat requires Chrome, Edge, or Safari with Speech Recognition.");
+    if (voiceMode) stopVoiceMode();
+    else { voiceMode = true; voiceBtn.classList.add("voice-on"); voiceBtn.textContent = "🎙️ Listening..."; startListening(); }
+  };
+  function speakText(text, onDone) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/rexzy/gi, "Rex zee"));
+    u.onend = () => { if (onDone) onDone(); };
+    speechSynthesis.speak(u);
+  }
+    function renderBubble(text, sender, opts = {}) {
     const row = document.createElement("div"); row.className = "msg-row " + sender;
     if (sender === "ai" && activeVer === "11.0") {
       const head = document.createElement("div"); head.className = "ai-head";
@@ -191,28 +262,21 @@
       row.appendChild(head);
     }
     const bub = document.createElement("div"); bub.className = "bubble";
-    if (opts.userImg) {
-      const im = document.createElement("img"); im.src = opts.userImg; im.className = "msg-img";
-      bub.appendChild(im);
-    }
-    if (opts.isLoader) {
-      bub.innerHTML += '<div class="dots"><span></span><span></span><span></span></div>';
-    } else if (text) {
-      const span = document.createElement("span"); span.textContent = text; bub.appendChild(span);
-    }
+    if (opts.userImg) { const im = document.createElement("img"); im.src = opts.userImg; im.className = "msg-img"; bub.appendChild(im); }
+    if (opts.isLoader) bub.innerHTML += '<div class="dots"><span></span><span></span><span></span></div>';
+    else if (text) { const span = document.createElement("span"); span.textContent = text; bub.appendChild(span); }
     if (opts.genImgUrl) {
       const card = document.createElement("div"); card.className = "gen-card";
-      card.innerHTML = `<img src="${opts.genImgUrl}" alt="Generated"/><div class="gen-foot"><span>Generated by Rexzy</span><a href="${opts.genImgUrl}" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600">Open HD ↗</a></div>`;
+      card.innerHTML = `<img src="${opts.genImgUrl}" alt="Generated" onerror="this.alt='Image host unavailable — try again.'"/><div class="gen-foot"><span>Generated by Rexzy</span><a href="${opts.genImgUrl}" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600">Open HD ↗</a></div>`;
       bub.appendChild(card);
     }
     row.appendChild(bub);
-
     if (sender === "ai" && !opts.isLoader) {
       const act = document.createElement("div"); act.className = "actions";
       const cp = document.createElement("button"); cp.className = "act"; cp.type = "button"; cp.textContent = "Copy";
-      cp.onclick = () => { navigator.clipboard.writeText(text); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
+      cp.onclick = () => { navigator.clipboard.writeText(opts.genImgUrl || text); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
       const sp = document.createElement("button"); sp.className = "act"; sp.type = "button"; sp.textContent = "🔊 Speak";
-      sp.onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/rexzy/gi, "Rex zee"))); };
+      sp.onclick = () => speakText(text);
       act.append(cp, sp);
       if (opts.stats) { const st = document.createElement("span"); st.className = "speed"; st.textContent = opts.stats; act.appendChild(st); }
       row.appendChild(act);
@@ -224,13 +288,36 @@
   function bootChat() {
     chat.innerHTML = "";
     if (!history.length && activeVer === "11.0") {
-      chat.innerHTML = '<div class="empty-hero"><h2>What can I help with?</h2><p>Fast LPU responses, photo analysis, web search, and image creation.</p><div class="grid-chips"><button class="chip" type="button">Who made you?</button><button class="chip" type="button">Draw a cyberpunk Tokyo street</button><button class="chip" type="button">Search the web for Brisbane weather</button><button class="chip" type="button">Help me write clean Python</button></div></div>';
+      chat.innerHTML = '<div class="empty-hero"><h2>What can I help with?</h2><p>Fast LPU responses, photo analysis, WeatherFlux, voice chat, and image creation.</p><div class="grid-chips"><button class="chip" type="button">Who made you?</button><button class="chip" type="button">Draw a cyberpunk Tokyo street</button><button class="chip" type="button">Weather in Brisbane</button><button class="chip" type="button">Help me write clean Python</button></div></div>';
       chat.querySelectorAll(".chip").forEach(c => c.onclick = () => { input.value = c.textContent; form.requestSubmit(); });
     } else {
       if (!history.length) renderBubble("Hey! I'm Rexzy. Ask me anything!", "ai");
       history.forEach(m => renderBubble(m.content, m.role === "user" ? "user" : "ai", { genImgUrl: m.genImgUrl }));
     }
   }
+
+  const devModal = document.getElementById("devModal");
+  function renderDevLogs() {
+    document.getElementById("devEntries").innerHTML = devLogs.map(d => `<div class="dev-entry"><div class="dev-meta"><span>${d.ver}</span><span>${d.date}</span></div><div>${d.text}</div></div>`).join("");
+  }
+  document.getElementById("devLogBtn").onclick = () => { renderDevLogs(); devModal.classList.add("open"); };
+  document.getElementById("closeDevBtn").onclick = () => devModal.classList.remove("open");
+  document.getElementById("googleAdminBtn").onclick = () => {
+    const email = prompt("Admin Google Email (" + ADMIN_EMAIL + "):");
+    if (email && email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      isAdmin = true; document.getElementById("devEditor").classList.add("unlocked");
+      document.getElementById("googleAdminBtn").textContent = "✓ Admin";
+    } else if (email !== null) {
+      alert("Read-only mode: only " + ADMIN_EMAIL + " can edit the Dev Log.");
+    }
+  };
+  document.getElementById("postDevBtn").onclick = () => {
+    if (!isAdmin) return;
+    const txt = document.getElementById("devNoteInput").value.trim(); if (!txt) return;
+    devLogs.unshift({ ver: "upd:" + activeVer, date: new Date().toISOString().slice(0, 10), text: txt });
+    localStorage.setItem("rexzy_devlog_v1", JSON.stringify(devLogs));
+    document.getElementById("devNoteInput").value = ""; renderDevLogs();
+  };
 
   verSelect.onchange = () => applyVersion(verSelect.value);
   document.getElementById("newChatBtn").onclick = () => { history = []; localStorage.removeItem("rexzy_chat_v10"); bootChat(); };
@@ -251,7 +338,6 @@
     const apiKey = getApiKey(); if (!apiKey) return;
     const text = input.value.trim(); if (!text && !pendingImage) return;
     if (!history.length) chat.innerHTML = "";
-
     const imgSnap = pendingImage; clearPendingImage();
     input.value = ""; sendBtn.disabled = true;
     renderBubble(text || "Analyze this photo", "user", { userImg: imgSnap });
@@ -259,25 +345,19 @@
     const loader = renderBubble("", "ai", { isLoader: true });
 
     const wantsImage = activeVer === "11.0" && !imgSnap && (drawMode || /^(draw|generate an? (image|picture|photo)|make an? (image|picture)|create an? (image|picture))/i.test(text));
-    const host = ["api", "groq", "com"].join(".");
-    const apiUrl = "https://" + host + "/openai/v1/chat/completions";
     const t0 = performance.now();
 
     try {
       let extraSys = "";
-      if (activeVer === "11.0" && webMode && text) {
-        const webHits = await searchWeb(text);
-        extraSys = "\nLive web context for this query (cite naturally if relevant):\n" + webHits;
-      }
-      if (wantsImage) extraSys = "\nThe user wants an image generated. Reply with ONLY a vivid, detailed 1-sentence image prompt describing their request, nothing else.";
+      if (activeVer === "11.0" && webMode && text) extraSys += "\nLive web context for this query (cite naturally if relevant):\n" + await searchWeb(text);
+      if (vibeSelect.value === "weatherflux" && text) extraSys += await fetchWeatherFlux(text);
+      if (wantsImage) extraSys += "\nThe user wants an image generated. Reply with ONLY a vivid, detailed 1-sentence image prompt describing their request, nothing else.";
 
       const modelId = imgSnap ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b";
       const pastMsgs = history.slice(-8, -1).map(m => ({ role: m.role, content: m.content }));
-      const lastUserMsg = imgSnap
-        ? { role: "user", content: [{ type: "text", text: text || "What is in this image?" }, { type: "image_url", image_url: { url: imgSnap } }] }
-        : { role: "user", content: text };
+      const lastUserMsg = imgSnap ? { role: "user", content: [{ type: "text", text: text || "What is in this image?" }, { type: "image_url", image_url: { url: imgSnap } }] } : { role: "user", content: text };
 
-      const res = await fetch(apiUrl, {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST", mode: "cors",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
         body: JSON.stringify({ model: modelId, max_tokens: 900, temperature: 0.75, messages: [getSystemPrompt(extraSys), ...pastMsgs, lastUserMsg] })
@@ -286,23 +366,25 @@
       let data = null; try { data = JSON.parse(raw); } catch (_) {}
       if (!res.ok) throw new Error("HTTP " + res.status + ": " + ((data && data.error && data.error.message) || raw.slice(0, 120)));
 
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (!reply) throw new Error("Empty response from model.");
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       const tokens = data.usage?.completion_tokens || 0;
       const tps = tokens && Number(sec) > 0 ? Math.round(tokens / Number(sec)) : 0;
       const stats = tps ? `⚡ ${sec}s • ${tps} t/s` : `⚡ ${sec}s`;
-      const reply = data.choices[0].message.content.trim();
 
       let genImgUrl = null, displayReply = reply;
       if (wantsImage) {
-        genImgUrl = "https://pollinations.ai" + encodeURIComponent(reply) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 99999);
+        genImgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(reply) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 99999);
         displayReply = "Here is what I created for you:";
       }
-
       loader.row.remove();
       renderBubble(displayReply, "ai", { stats, genImgUrl });
       history.push({ role: "assistant", content: displayReply, genImgUrl }); saveChat();
+      if (voiceMode) speakText(displayReply, () => { if (voiceMode) startListening(); });
     } catch (err) {
       history.pop(); const d = "Error: " + err.message; logErr(d); loader.row.remove(); renderBubble(d, "ai");
+      if (voiceMode) startListening();
     } finally { sendBtn.disabled = false; input.focus(); }
   };
 
@@ -310,4 +392,3 @@
 </script>
 </body>
 </html>
-
